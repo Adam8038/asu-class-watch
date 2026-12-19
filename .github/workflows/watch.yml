@@ -1,0 +1,19 @@
+name: ASU class watch
+on:
+  schedule:
+    - cron: "*/5 * * * *"   # every 5 min (GitHub often runs it a few min late)
+  workflow_dispatch:         # lets you run it by hand from the Actions tab
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 asu_class_watch.py
+      - name: Save seat state (so it alerts once per opening, not every run)
+        run: |
+          git config user.name "class-watch"
+          git config user.email "class-watch@users.noreply.github.com"
+          git add state.json
+          git diff --cached --quiet || (git commit -m "seat state" && git push)
